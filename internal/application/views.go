@@ -4,9 +4,7 @@ import "time"
 
 type EvaluationView struct {
 	ID            string
-	StudentID     string
 	StudentName   string
-	CriterionID   string
 	CriterionName string
 	Score         float64
 	MaxScore      float64

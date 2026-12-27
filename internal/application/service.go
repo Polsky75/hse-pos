@@ -199,10 +199,8 @@ func (s *Service) Evaluations() ([]EvaluationView, error) {
 			return nil, domain.ErrCriterionNotFound
 		}
 		views = append(views, EvaluationView{
-			ID:            string(evaluation.ID()),
-			StudentID:     string(evaluation.StudentID()),
+			ID:            evaluation.ID().String(),
 			StudentName:   studentName,
-			CriterionID:   string(evaluation.CriterionID()),
 			CriterionName: criterion.Name(),
 			Score:         evaluation.Score().Value(),
 			MaxScore:      criterion.MaxScore().Value(),
@@ -276,7 +274,7 @@ func (s *Service) FinalScore(studentIDValue string) (FinalScoreView, error) {
 		return FinalScoreView{}, err
 	}
 	return FinalScoreView{
-		StudentID:   string(student.ID()),
+		StudentID:   student.ID().String(),
 		StudentName: student.Name(),
 		Score:       score.Value(),
 		Graded:      gradedCount(rubric, evaluations),
@@ -311,7 +309,7 @@ func (s *Service) AllFinalScores() ([]FinalScoreView, error) {
 			return nil, err
 		}
 		views = append(views, FinalScoreView{
-			StudentID:   string(student.ID()),
+			StudentID:   student.ID().String(),
 			StudentName: student.Name(),
 			Score:       score.Value(),
 			Graded:      gradedCount(rubric, evaluations),

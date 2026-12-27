@@ -41,11 +41,11 @@ func RunDemo(app *application.Service, out io.Writer, reportPath string) error {
 		score     float64
 		comment   string
 	}{
-		{string(ivan.ID()), string(test.ID()), 8, "хорошо"},
-		{string(ivan.ID()), string(project.ID()), 9, "отлично"},
-		{string(anna.ID()), string(test.ID()), 10, "отлично"},
-		{string(anna.ID()), string(project.ID()), 10, "отлично"},
-		{string(anna.ID()), string(attendance.ID()), 5, "посещала всё"},
+		{ivan.ID().String(), test.ID().String(), 8, "хорошо"},
+		{ivan.ID().String(), project.ID().String(), 9, "отлично"},
+		{anna.ID().String(), test.ID().String(), 10, "отлично"},
+		{anna.ID().String(), project.ID().String(), 10, "отлично"},
+		{anna.ID().String(), attendance.ID().String(), 5, "посещала всё"},
 	}
 	for _, grade := range grades {
 		if _, err := app.AssignEvaluation(grade.student, grade.criterion, grade.score, grade.comment); err != nil {
