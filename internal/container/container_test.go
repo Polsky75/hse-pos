@@ -240,3 +240,73 @@ func TestUnknownStrategy(t *testing.T) {
 		t.Fatal("ожидалась ошибка для неизвестной стратегии")
 	}
 }
+
+func TestUnknownEvaluationAndStudent(t *testing.T) {
+	app, _ := newContainer(t, "weighted")
+
+	if _, err := app.App.FinalScore("s-unknown"); !errors.Is(err, domain.ErrStudentNotFound) {
+		t.Errorf("FinalScore неизвестного студента: %v", err)
+	}
+	if _, err := app.App.UpdateEvaluation("e-unknown", 5, ""); !errors.Is(err, domain.ErrEvaluationNotFound) {
+		t.Errorf("Update неизвестной оценки: %v", err)
+	}
+	if err := app.App.CancelEvaluation("e-unknown"); !errors.Is(err, domain.ErrEvaluationNotFound) {
+		t.Errorf("Cancel неизвестной оценки: %v", err)
+	}
+}
+
+func TestFinalScoreMissingCriterionCountsAsZero(t *testing.T) {
+	app, _ := newContainer(t, "weighted")
+
+	student, err := app.App.AddStudent("Студент")
+	if err != nil {
+		t.Fatalf("AddStudent: %v", err)
+	}
+	criterion1, err := app.App.AddCriterion("Тест", 10, 2)
+	if err != nil {
+		t.Fatalf("AddCriterion: %v", err)
+	}
+	criterion2, err := app.App.AddCriterion("Проект", 10, 3)
+	if err != nil {
+		t.Fatalf("AddCriterion: %v", err)
+	}
+	if _, err := app.App.AssignEvaluation(string(student.ID()), string(criterion1.ID()), 8, ""); err != nil {
+		t.Fatalf("AssignEvaluation: %v", err)
+	}
+
+	view, err := app.App.FinalScore(string(student.ID()))
+	if err != nil {
+		t.Fatalf("FinalScore: %v", err)
+	}
+	if !almostEqual(view.Score, 3.2) {
+		t.Errorf("итог = %v, ожидалось 3.2", view.Score)
+	}
+	if view.Graded != 1 || view.Total != 2 {
+		t.Errorf("покрытие = %d/%d, ожидалось 1/2", view.Graded, view.Total)
+	}
+
+	if _, err := app.App.AssignEvaluation(string(student.ID()), string(criterion2.ID()), 9, ""); err != nil {
+		t.Fatalf("AssignEvaluation: %v", err)
+	}
+	view, err = app.App.FinalScore(string(student.ID()))
+	if err != nil {
+		t.Fatalf("FinalScore: %v", err)
+	}
+	if !almostEqual(view.Score, 8.6) {
+		t.Errorf("итог после второй оценки = %v, ожидалось 8.6", view.Score)
+	}
+}
+
+func TestCriterionValidationThroughService(t *testing.T) {
+	app, _ := newContainer(t, "weighted")
+
+	if _, err := app.App.AddCriterion("", 10, 1); !errors.Is(err, domain.ErrEmptyName) {
+		t.Errorf("пустое имя: %v", err)
+	}
+	if _, err := app.App.AddCriterion("Тест", 0, 1); !errors.Is(err, domain.ErrMaxScoreNonPositive) {
+		t.Errorf("нулевой максимум: %v", err)
+	}
+	if _, err := app.App.AddCriterion("Тест", 10, 0); !errors.Is(err, domain.ErrWeightNonPositive) {
+		t.Errorf("нулевой вес: %v", err)
+	}
+}
